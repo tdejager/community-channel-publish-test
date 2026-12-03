@@ -1,0 +1,37 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Community channel to upload to
+        required: true
+      version:
+        description: Package version
+        default: 0.1.0
+      url:
+        description: prefix.dev server
+        default: https://preview-pr-2910.prefix.dev
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          run-install: false
+      - name: Build
+        env:
+          PKG_VERSION: ${{ inputs.version }}
+        run: pixi exec rattler-build build --recipe recipe.yaml --output-dir output
+      - name: Upload with trusted publishing
+        run: >
+          pixi exec rattler-build upload prefix
+          --url "${{ inputs.url }}"
+          --channel "${{ inputs.channel }}"
+          output/noarch/*.conda

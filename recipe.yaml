@@ -1,0 +1,17 @@
+context:
+  version: ${{ env.get("PKG_VERSION", default="0.1.0") }}
+
+package:
+  name: tdejager-community-test
+  version: ${{ version }}
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p $PREFIX/share/tdejager-community-test
+    - echo "Published through prefix.dev trusted publishing" > $PREFIX/share/tdejager-community-test/README
+
+about:
+  summary: Scratch package for testing prefix.dev community channels
+  license: MIT
